@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>READAI - Sentient Reader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        serif: ['EB Garamond', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap');
+
+        :root {
+            --inky-blue: #3b82f6;
+            --biolume: rgba(59, 130, 246, 0.5);
+            --bg-doc: #f8fafc;
+            --bg-side: #ffffff;
+            --text-main: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        .dark {
+            --inky-blue: #60a5fa;
+            --biolume: rgba(96, 165, 250, 0.4);
+            --bg-doc: #020617;
+            --bg-side: #0f172a;
+            --text-main: #f1f5f9;
+            --border-color: #1e293b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-doc);
+            color: var(--text-main);
+            margin: 0;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .textLayer {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            opacity: 1;
+            line-height: 1;
+            pointer-events: none;
+            transform-origin: 0 0;
+            font-family: 'EB Garamond', serif !important;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .textLayer span {
+            color: transparent !important; 
+            position: absolute;
+            white-space: pre;
+            cursor: text;
+            transform-origin: 0% 0%;
+            pointer-events: auto !important;
+            user-select: text;
+            text-rendering: optimizeLegibility;
+            font-variant-ligatures: common-ligatures;
+        }
+
+        /* Selection styling for high-quality feel */
+        .textLayer span::selection {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: transparent !important;
+        }
+
+        .highlight-active {
+            background-color: rgba(59, 130, 246, 0.25) !important;
+            border-bottom: 2px solid var(--inky-blue);
+            transition: all 0.2s ease;
+        }
+
+        .glass {
+            background: rgba(var(--bg-side-rgb, 255, 255, 255), 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        @keyframes inky-pulse {
+            0%, 100% { transform: scale(1); filter: blur(4px); opacity: 0.6; }
+            50% { transform: scale(1.15); filter: blur(8px); opacity: 0.9; }
+        }
+
+        .inky-soul-glow {
+            position: relative;
+        }
+        
+        .inky-soul-glow::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            background: radial-gradient(circle, var(--biolume), transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+            animation: inky-pulse 3s infinite ease-in-out;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+
+        @keyframes flow-in {
+            from { opacity: 0; transform: translateY(15px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .flow-item {
+            animation: flow-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Sexy PDF Dark Mode Inversion Filter */
+        .dark .pdf-canvas-wrapper {
+            filter: invert(0.92) hue-rotate(180deg) brightness(1.05) contrast(0.95);
+        }
+
+        .ai-message-blob {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-message-blob::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0; width: 3px;
+            background: linear-gradient(to bottom, transparent, var(--inky-blue), transparent);
+        }
+
+        .page-container {
+            will-change: transform;
+            backface-visibility: hidden;
+            transition: transform 0.2s ease-out;
+        }
+
+        /* Prevent Canvas Blurring on Scaling */
+        canvas {
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+        }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react/": "https://esm.sh/react@18.2.0/",
+        "react-dom": "https://esm.sh/react-dom@18.2.0",
+        "react-dom/": "https://esm.sh/react-dom@18.2.0/",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "pdfjs-dist": "https://esm.sh/pdfjs-dist@3.11.174",
+        "@google/genai": "https://esm.sh/@google/genai"
+      }
+    }
+    </script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="light">
+    <div id="root"></div>
+    <script type="module" src="index.tsx"></script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

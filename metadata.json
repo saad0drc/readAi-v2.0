@@ -1,0 +1,7 @@
+{
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "name": "READAI-v1.2.1",
+  "description": ""
+}
